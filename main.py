@@ -13,6 +13,7 @@ BEAT_GROUP_CHAT = "tell the group chat I said nothing"
 BEAT_FILMING = "stop filming my death in 4K"
 
 MAX_LENGTH = 140
+FORBIDDEN_LINK_PREFIXES = ("http://", "https://", "www.")
 OUTPUT_PATH = Path("/output/entry.txt")
 
 
@@ -26,7 +27,7 @@ def validate_line(line: str) -> str:
     assert 0 < len(line) <= MAX_LENGTH, f"Line length {len(line)} exceeds {MAX_LENGTH}"
     assert "\n" not in line and "\r" not in line, "Line must not contain newlines"
     lowered = line.lower()
-    assert "http://" not in lowered and "https://" not in lowered and "www." not in lowered, (
+    assert not any(prefix in lowered for prefix in FORBIDDEN_LINK_PREFIXES), (
         "Line must not contain links"
     )
     return line
