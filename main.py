@@ -1,40 +1,42 @@
-"""Your Phone at 3%: A One-Line Comedy Contest.
+"""Write a one-line comedy entry to /output/entry.txt.
 
-A phone at three percent does not want a rescue plan. It wants its
-affairs in order, in the order a dying phone would settle them:
-the charger notified, the group chat kept out of it, and no
-high-definition documentation of the end.
+Assembles the line from named beats, validates it against the contest
+constraints (character limit, single line, no links), creates parent
+directories as needed, and writes the UTF-8 text without a trailing newline.
 """
 
 from pathlib import Path
 
-# The joke's beats, in settling-affairs order; verdict last.
-FAREWELL = "Tell my charger I loved it"
-OMERTA = "tell the group chat I said nothing"
-LAST_REQUEST = "stop filming my death in 4K"
+# Named beats of the final line, ordered from farewell to closing request.
+BEAT_CHARGER = "Tell my charger I loved it"
+BEAT_GROUP_CHAT = "tell the group chat I said nothing"
+BEAT_FILMING = "stop filming my death in 4K"
 
-CHARACTER_LIMIT = 140
+MAX_LENGTH = 140
 OUTPUT_PATH = Path("/output/entry.txt")
 
 
 def build_line() -> str:
-    """Join the beats into the phone's last sentence."""
-    return f"{FAREWELL}, {OMERTA}, and {LAST_REQUEST}."
+    """Combine the named beats into the single output line."""
+    return f"{BEAT_CHARGER}, {BEAT_GROUP_CHAT}, and {BEAT_FILMING}."
 
 
-def verify_line(line: str) -> str:
-    """Refuse anything the bounty would refuse first."""
-    assert 0 < len(line) <= CHARACTER_LIMIT, len(line)
-    assert "\n" not in line
-    assert "http" not in line and "#" not in line
-    assert "3" not in line  # the battery speaks, it does not read the meter
+def validate_line(line: str) -> str:
+    """Assert length, single-line, and no-link constraints before writing."""
+    assert 0 < len(line) <= MAX_LENGTH, f"Line length {len(line)} exceeds {MAX_LENGTH}"
+    assert "\n" not in line and "\r" not in line, "Line must not contain newlines"
+    lowered = line.lower()
+    assert "http://" not in lowered and "https://" not in lowered and "www." not in lowered, (
+        "Line must not contain links"
+    )
     return line
 
 
 def main() -> None:
-    """Write the checked line to /output/entry.txt, no trailing newline."""
+    """Build, validate, and write the entry without a trailing newline."""
+    line = validate_line(build_line())
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT_PATH.write_bytes(verify_line(build_line()).encode("utf-8"))
+    OUTPUT_PATH.write_bytes(line.encode("utf-8"))
 
 
 if __name__ == "__main__":
